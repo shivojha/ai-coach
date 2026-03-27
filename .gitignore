@@ -1,0 +1,60 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.dll
+*.exe
+*.pdb
+*.nupkg
+*.snupkg
+.DS_Store
+
+# .NET secrets
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/secrets.json
+
+# EF Core migrations (keep migrations, ignore snapshots if preferred)
+# Uncomment if you want to exclude:
+# **/Migrations/
+
+# Node / React
+node_modules/
+dist/
+build/
+.next/
+.env
+.env.local
+.env.*.local
+
+# Terraform
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/*.tfstate.backup
+infra/terraform/.terraform.lock.hcl
+infra/terraform/*.auto.tfvars
+infra/terraform/terraform.tfvars
+**/.terraformignore
+crash.log
+
+# Docker
+.dockerignore
+
+# IDE
+.idea/
+.vscode/settings.json
+*.swp
+
+# Azure
+.azure/
+local.settings.json
+
+# Logs
+*.log
+logs/
+
+# OS
+Thumbs.db

@@ -1,0 +1,1 @@
+I would like to build a personal coach which analyse my interview recordings, speech, or practice for any interview, provide  contxtual and personalized feedback. Create simple mVP plan to start with.
