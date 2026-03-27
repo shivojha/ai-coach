@@ -57,6 +57,19 @@ public class CoachingController(
         if (session.CoachingStatus == CoachingStatus.Failed)
             return StatusCode(500, new { error = "Coaching analysis failed", session.ErrorMessage });
 
-        return Ok(session.Feedback);
+        var f = session.Feedback!;
+        return Ok(new
+        {
+            f.Id,
+            f.SessionId,
+            f.CommunicationScore,
+            f.ConfidenceScore,
+            f.ContentScore,
+            f.FillerWords,
+            f.StarAssessment,
+            f.Suggestions,
+            f.ComparisonToPrevious,
+            f.CreatedAt,
+        });
     }
 }

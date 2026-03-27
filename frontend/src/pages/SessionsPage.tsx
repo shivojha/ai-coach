@@ -34,9 +34,7 @@ export default function SessionsPage() {
     setUploadError('')
     setUploading(true)
     try {
-      const form = new FormData()
-      form.append('audio', file)
-      await createSession(form)
+      await createSession(file)
       qc.invalidateQueries({ queryKey: ['sessions'] })
     } catch (err: any) {
       setUploadError(err.response?.data?.detail ?? 'Upload failed')

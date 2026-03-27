@@ -18,6 +18,7 @@ public class AzureBlobStorageService(
     {
         var blobName = $"{sessionId}/{fileName}";
         var client = new BlobContainerClient(_connectionString, _containerName);
+        await client.CreateIfNotExistsAsync(cancellationToken: ct);
         var blobClient = client.GetBlobClient(blobName);
         await blobClient.UploadAsync(stream, overwrite: true, ct);
         logger.LogInformation("Uploaded audio blob {BlobName}", blobName);

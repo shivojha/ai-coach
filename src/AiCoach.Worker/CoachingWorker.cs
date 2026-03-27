@@ -63,20 +63,30 @@ public class CoachingWorker(
 
         // Embed transcript for RAG retrieval
         var queryVector = await embedding.EmbedAsync(session.Transcript!, ct);
-        var pgVector = new Pgvector.Vector(queryVector);
+        var vectorLiteral = $"[{string.Join(",", queryVector)}]";
 
-        // Personal memory RAG: top-K chunks from user's past sessions
+        // Personal memory RAG: top-K chunks from user's past sessions (raw SQL for pgvector <=> operator)
         var pastChunks = await db.Chunks
-            .Where(c => c.UserId == session.UserId && c.SessionId != sessionId)
-            .OrderBy(c => new Pgvector.Vector(c.Embedding).CosineDistance(pgVector))
-            .Take(TopKChunks)
+            .FromSqlRaw(
+                """
+                SELECT * FROM "Chunks"
+                WHERE "UserId" = {0} AND "SessionId" != {1}
+                ORDER BY "Embedding" <=> {2}::vector
+                LIMIT {3}
+                """,
+                session.UserId, sessionId, vectorLiteral, TopKChunks)
             .Select(c => c.Content)
             .ToListAsync(ct);
 
         // Knowledge base RAG: top-K coaching knowledge chunks
         var kbChunks = await db.KnowledgeChunks
-            .OrderBy(k => new Pgvector.Vector(k.Embedding).CosineDistance(pgVector))
-            .Take(TopKChunks)
+            .FromSqlRaw(
+                """
+                SELECT * FROM "KnowledgeChunks"
+                ORDER BY "Embedding" <=> {0}::vector
+                LIMIT {1}
+                """,
+                vectorLiteral, TopKChunks)
             .Select(k => k.Content)
             .ToListAsync(ct);
 
@@ -88,19 +98,23 @@ public class CoachingWorker(
             kbChunks,
             ct);
 
-        db.Feedbacks.Add(new Feedback
+        var existing = await db.Feedbacks.FirstOrDefaultAsync(f => f.SessionId == sessionId, ct);
+        if (existing is null)
         {
-            Id = Guid.NewGuid(),
-            SessionId = sessionId,
-            CommunicationScore = result.CommunicationScore,
-            ConfidenceScore = result.ConfidenceScore,
-            ContentScore = result.ContentScore,
-            FillerWords = result.FillerWords,
-            StarAssessment = result.StarAssessment,
-            Suggestions = result.Suggestions,
-            ComparisonToPrevious = result.ComparisonToPrevious,
-            CreatedAt = DateTimeOffset.UtcNow
-        });
+            db.Feedbacks.Add(new Feedback
+            {
+                Id = Guid.NewGuid(),
+                SessionId = sessionId,
+                CommunicationScore = result.CommunicationScore,
+                ConfidenceScore = result.ConfidenceScore,
+                ContentScore = result.ContentScore,
+                FillerWords = result.FillerWords,
+                StarAssessment = result.StarAssessment,
+                Suggestions = result.Suggestions,
+                ComparisonToPrevious = result.ComparisonToPrevious,
+                CreatedAt = DateTimeOffset.UtcNow
+            });
+        }
 
         session.CoachingStatus = CoachingStatus.Ready;
         await db.SaveChangesAsync(ct);

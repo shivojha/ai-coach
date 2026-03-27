@@ -4,6 +4,7 @@ using AiCoach.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace AiCoach.Infrastructure.Extensions;
 
@@ -13,11 +14,14 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        // Database
+        // Database — EnableDynamicJson required for Dictionary<string,int> jsonb columns (Npgsql 8+)
+        var dsBuilder = new NpgsqlDataSourceBuilder(configuration.GetConnectionString("Database"));
+        dsBuilder.EnableDynamicJson();
+        dsBuilder.UseVector();
+        var dataSource = dsBuilder.Build();
+
         services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(
-                configuration.GetConnectionString("Database"),
-                npgsql => npgsql.UseVector()));
+            options.UseNpgsql(dataSource, npgsql => npgsql.UseVector()));
 
         // Azure AI services
         services.AddScoped<ITranscriptionService, AzureOpenAiTranscriptionService>();

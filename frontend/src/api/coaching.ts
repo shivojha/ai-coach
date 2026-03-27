@@ -11,7 +11,7 @@ export interface CoachingFeedback {
 }
 
 export const requestCoaching = (sessionId: string) =>
-  api.post<{ statusUrl: string }>(`/coaching/${sessionId}`).then((r) => r.data)
+  api.post<{ statusUrl: string }>(`/sessions/${sessionId}/coaching`).then((r) => r.data)
 
 export const getFeedback = (sessionId: string) =>
-  api.get<CoachingFeedback | null>(`/coaching/${sessionId}`).then((r) => r.data)
+  api.get<CoachingFeedback | null>(`/sessions/${sessionId}/coaching`).then((r) => r.data)

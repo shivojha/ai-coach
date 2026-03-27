@@ -20,8 +20,13 @@ export const getSessions = () =>
 export const getSession = (id: string) =>
   api.get<SessionDetail>(`/sessions/${id}`).then((r) => r.data)
 
-export const createSession = (form: FormData) =>
-  api.post<{ sessionId: string; statusUrl: string }>('/sessions', form).then((r) => r.data)
+export const createSession = (file: File, role?: string, company?: string) => {
+  const form = new FormData()
+  form.append('audioFile', file)
+  if (role) form.append('role', role)
+  if (company) form.append('company', company)
+  return api.post<{ sessionId: string; status: string }>('/sessions', form).then((r) => r.data)
+}
 
 export const deleteSession = (id: string) =>
   api.delete(`/sessions/${id}`)

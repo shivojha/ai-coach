@@ -68,8 +68,7 @@ public class AzureOpenAiCoachingService(
             new ChatCompletionOptions
             {
                 ResponseFormat = ChatResponseFormat.CreateJsonObjectFormat(),
-                Temperature = 0.3f,    // lower = more consistent scoring
-                MaxOutputTokenCount = 1500
+                Temperature = 0.3f
             },
             ct);
 
