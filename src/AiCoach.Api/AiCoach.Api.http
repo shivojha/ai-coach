@@ -1,0 +1,6 @@
+@AiCoach.Api_HostAddress = http://localhost:5074
+
+GET {{AiCoach.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

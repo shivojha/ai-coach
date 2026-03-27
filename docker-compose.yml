@@ -1,0 +1,75 @@
+services:
+
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: aicoach
+      POSTGRES_USER: aicoach
+      POSTGRES_PASSWORD: aicoach_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aicoach"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    ports:
+      - "10000:10000"  # Blob
+      - "10001:10001"  # Queue
+    volumes:
+      - azurite_data:/data
+    command: azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0
+
+  api:
+    build:
+      context: .
+      dockerfile: src/AiCoach.Api/Dockerfile
+    ports:
+      - "5000:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Database: "Host=postgres;Database=aicoach;Username=aicoach;Password=aicoach_dev"
+      Azure__Storage__ConnectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OGLjX+h6SbRXm3RIgDSRd2K/jscVMGE2UvC5NzWKQJvpQ==;BlobEndpoint=http://azurite:10000/devstoreaccount1;QueueEndpoint=http://azurite:10001/devstoreaccount1;"
+      Azure__Storage__AudioContainer: "audio"
+      Azure__OpenAi__Endpoint: "${AZURE_OPENAI_ENDPOINT}"
+      Azure__OpenAi__ApiKey: "${AZURE_OPENAI_API_KEY}"
+      Azure__OpenAi__WhisperDeployment: "whisper"
+      Azure__OpenAi__EmbeddingDeployment: "text-embedding-3-small"
+      Azure__OpenAi__ChatDeployment: "gpt-5.4-mini"
+      Jwt__Key: "${JWT_KEY:-dev-secret-key-change-in-production-min-32-chars}"
+      Jwt__Issuer: "aicoach"
+      Jwt__Audience: "aicoach-users"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      azurite:
+        condition: service_started
+
+  worker:
+    build:
+      context: .
+      dockerfile: src/AiCoach.Worker/Dockerfile
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ConnectionStrings__Database: "Host=postgres;Database=aicoach;Username=aicoach;Password=aicoach_dev"
+      Azure__Storage__ConnectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OGLjX+h6SbRXm3RIgDSRd2K/jscVMGE2UvC5NzWKQJvpQ==;BlobEndpoint=http://azurite:10000/devstoreaccount1;QueueEndpoint=http://azurite:10001/devstoreaccount1;"
+      Azure__Storage__AudioContainer: "audio"
+      Azure__OpenAi__Endpoint: "${AZURE_OPENAI_ENDPOINT}"
+      Azure__OpenAi__ApiKey: "${AZURE_OPENAI_API_KEY}"
+      Azure__OpenAi__WhisperDeployment: "whisper"
+      Azure__OpenAi__EmbeddingDeployment: "text-embedding-3-small"
+      Azure__OpenAi__ChatDeployment: "gpt-5.4-mini"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      azurite:
+        condition: service_started
+
+volumes:
+  postgres_data:
+  azurite_data:

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AiCoach.Api/AiCoach.Api.csproj" />
+    <Project Path="src/AiCoach.Core/AiCoach.Core.csproj" />
+    <Project Path="src/AiCoach.Infrastructure/AiCoach.Infrastructure.csproj" />
+    <Project Path="src/AiCoach.Worker/AiCoach.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AiCoach.Api.Tests/AiCoach.Api.Tests.csproj" />
+    <Project Path="tests/AiCoach.Core.Tests/AiCoach.Core.Tests.csproj" />
+  </Folder>
+</Solution>
